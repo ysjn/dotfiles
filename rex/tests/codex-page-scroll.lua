@@ -25,7 +25,7 @@ setfenv(keybindings, setmetatable({
 		end },
 	},
 }, { __index = _G }))
-keybindings()({ copy_mode = function() end })
+keybindings()()
 
 for key, page in pairs({ b = "\27[5~", f = "\27[6~" }) do
 	local scroll = assert(bindings["ctrl+" .. key])

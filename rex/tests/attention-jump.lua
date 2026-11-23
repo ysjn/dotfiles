@@ -38,7 +38,7 @@ setfenv(config, setmetatable({
 }, { __index = _G }))
 config()
 local keybindings = assert(loadfile(root .. "../keybindings.lua"))
-setfenv(keybindings, getfenv(config))()({ copy_mode = function() end })
+setfenv(keybindings, getfenv(config))()()
 assert(bindings["ctrl+k>k"] == "attention_jump")
 local jump = assert(actions.attention_jump)
 local function reset()

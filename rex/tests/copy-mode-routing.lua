@@ -3,10 +3,10 @@ local root = assert(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*[/\\]
 local bindings, options = {}, nil
 local process, process_error, invoke_error, invoked = nil, nil, nil, 0
 local context = { session_id = "test-session", block_id = "test-block" }
-local config = assert(loadfile(root .. "../plugins.lua"))
-setfenv(
-	config,
-	setmetatable({
+local config = assert(loadfile(root .. "../init.lua"))
+local environment
+environment = setmetatable(
+	{
 		rex = {
 			bind = function(key, fn)
 				bindings[key] = fn
@@ -27,30 +27,57 @@ setfenv(
 			end,
 		},
 		dofile = function(file)
-			if file:match("/rexflash%.lua$") then
-				assert(file == os.getenv("HOME") .. "/dev/rexflash-perf-startup/rexflash.lua")
+			if file:match("/smart%-splits%-rex/init%.lua$") then
+				return { setup = function() end }
+			end
+			if file:match("/actions%.lua$") then return end
+			local filename = assert(file:match("/([^/]+%.lua)$"))
+			local chunk = assert(loadfile(root .. "../" .. filename))
+			return setfenv(chunk, environment)()
+		end,
+		require = function(name)
+			if name == "copy-mode" then
+				return { setup = function(value)
+					options = value
+					assert(value.nvim == os.getenv("HOME") .. "/dev/dotfiles/rex/copy-mode-nvim")
+				end }
+			end
+			local data_dir = os.getenv("XDG_DATA_HOME") or os.getenv("HOME") .. "/.local/share"
+			if name == "rexflash" then
 				return function(value)
 					assert(not value.hint_key and not value.flash_key, "Plugin shortcuts belong in keybindings.lua")
-					assert(value.bin == os.getenv("HOME") .. "/dev/rexflash-perf-startup/target/release/rexflash")
+					assert(value.bin == os.getenv("HOME") .. "/dev/rexflash/target/release/rexflash")
 					assert(value.main_action == ":open:" and value.nvim == "/opt/homebrew/bin/nvim")
 					assert(value.ctrl_action == ":paste:" and value.shift_action == ":copy:")
 				end
 			end
+			assert(name == "rexpack")
 			return {
-				setup = function(value)
-					if file:match("/copy%-mode%.lua$") then
-						options = value
-					else
-						assert(file:match("/smart%-splits%-rex/init%.lua$"))
+				setup = function(settings)
+					local config_dir = os.getenv("HOME") .. "/dev/dotfiles/rex/"
+					assert(settings.lockfile == config_dir .. "rexpack-lock.json")
+					assert(type(settings.spec) == "table" and #settings.spec == 2)
+					for _, spec in ipairs(settings.spec) do
+						if spec.name == "rex-copy-mode" then
+							assert(spec.dev == false and spec.dir == nil, "Copy mode uses its managed checkout")
+							assert(spec.name == "rex-copy-mode" and spec.main == "copy-mode")
+							assert(spec.url == "git@github-ysjn:CJNE/rex-copy-mode.git")
+						else
+							assert(spec.name == "rexflash" and spec.main == "rexflash")
+							assert(spec.dir == os.getenv("HOME") .. "/dev/rexflash", "Rexflash uses the shared development checkout")
+							assert(spec.url == nil and spec.branch == nil and spec.dev == nil)
+							assert(table.concat(spec.build, " ") == "/opt/homebrew/bin/cargo build --release --locked")
+						end
+						spec.config({ main = spec.main, dir = spec.dir or data_dir .. "/rex/rexpack/" .. spec.name })
 					end
 				end,
 			}
 		end,
-	}, { __index = _G })
+	},
+	{ __index = _G }
 )
-local plugins = config()
-local keybindings = assert(loadfile(root .. "../keybindings.lua"))
-setfenv(keybindings, getfenv(config))()(plugins)
+setfenv(config, environment)
+config()
 assert(options and options.key == false, "The plugin must not install its default shortcut")
 assert(bindings["f6"] == nil and bindings["ctrl+a>enter"] == nil)
 local route = assert(bindings["ctrl+shift+l"])

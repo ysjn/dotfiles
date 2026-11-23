@@ -42,6 +42,7 @@ ln -snfv "$HOME/dev/dotfiles/herdr/config.toml" "$HOME/.config/herdr/config.toml
 # create symbolic link for Rex config
 mkdir -p "$HOME/.config/rex"
 ln -snfv "$HOME/dev/dotfiles/rex/init.lua" "$HOME/.config/rex/init.lua"
+ln -snfv "$HOME/dev/dotfiles/rex/rexpack_config.lua" "$HOME/.config/rex/rexpack_config.lua"
 
 # Link the CLI from an existing Rex installation.
 rex_cli="/Applications/Rex Beta.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
