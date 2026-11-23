@@ -22,6 +22,7 @@ return function(plugins)
 	rex.bind("ctrl+k>shift+l", "pane.move.right")
 
 	rex.bind("ctrl+k>shift+e", "pane.balance")
+	rex.bind("ctrl+k>b", "client.sidebar.toggle")
 	rex.bind("shift+cmd+p", "client.palette.toggle")
 
 	rex.bind("ctrl+shift+l", plugins.copy_mode)
