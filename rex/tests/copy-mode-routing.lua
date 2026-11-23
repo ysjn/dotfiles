@@ -28,10 +28,11 @@ setfenv(
 		},
 		dofile = function(file)
 			if file:match("/rexflash%.lua$") then
+				assert(file == os.getenv("HOME") .. "/dev/rexflash-perf-startup/rexflash.lua")
 				return function(value)
 					assert(not value.hint_key and not value.flash_key, "Plugin shortcuts belong in keybindings.lua")
-					assert(value.bin == os.getenv("HOME") .. "/dev/dotfiles/rex/rexflash")
-					assert(value.main_action == '"' .. value.bin .. '" --open')
+					assert(value.bin == os.getenv("HOME") .. "/dev/rexflash-perf-startup/target/release/rexflash")
+					assert(value.main_action == ":open:" and value.nvim == "/opt/homebrew/bin/nvim")
 					assert(value.ctrl_action == ":paste:" and value.shift_action == ":copy:")
 				end
 			end

@@ -6,9 +6,10 @@ dofile(os.getenv("HOME") .. "/.local/share/rex/plugins/rex-copy-mode/copy-mode.l
 	rex = "/Applications/Rex Beta.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex",
 })
 
-dofile("/opt/homebrew/opt/rexflash/share/rexflash/rexflash.lua")({
-	bin = os.getenv("HOME") .. "/dev/dotfiles/rex/rexflash",
-	main_action = "\"" .. os.getenv("HOME") .. "/dev/dotfiles/rex/rexflash\" --open",
+dofile(os.getenv("HOME") .. "/dev/rexflash-perf-startup/rexflash.lua")({
+	bin = os.getenv("HOME") .. "/dev/rexflash-perf-startup/target/release/rexflash",
+	main_action = ":open:",
+	nvim = "/opt/homebrew/bin/nvim",
 	ctrl_action = ":paste:",
 	shift_action = ":copy:",
 })

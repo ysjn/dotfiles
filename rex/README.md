@@ -110,14 +110,22 @@ In both modes, an unmodified hint opens, Ctrl pastes into the source pane,
 and Shift copies. Rexflash copies every selection before running its action,
 including Open and Paste.
 
-`rexflash` starts `~/dev/rexflash/target/release/rexflash` directly, without
-loading Node or nvm before hints appear. Only Open launches `rexflash.ts` with
-Node 22.18 or newer. Open uses Node on PATH, falling back to the existing nvm
-default when Rex starts with a short PATH. The upstream Lua extension is unchanged.
+The Lua extension and Rust binary are loaded from `~/dev/rexflash-perf-startup`,
+the worktree for the native Open/startup changes. `plugins.lua` points `bin`
+directly at its `target/release/rexflash` and sets `main_action = ":open:"` and
+`nvim = "/opt/homebrew/bin/nvim"`. Neither startup nor Open needs a Bash wrapper,
+Node, nvm, or a temporary focus file.
 
-The local Rust checkout captures the source pane while compiling patterns and
-fetching its size. Rebuild it with `cargo build --release --manifest-path
-"$HOME/dev/rexflash/Cargo.toml"` after changing that checkout.
+The Rust binary captures the source pane while compiling patterns and fetching
+its size. It returns the intended focus target after Open, so the editor keeps
+focus when the overlay closes. The Lua extension bypasses login-shell startup
+and closes even an immediately cancelled overlay.
+
+Rebuild the active checkout after changing it:
+
+```sh
+cargo build --release --manifest-path "$HOME/dev/rexflash-perf-startup/Cargo.toml"
+```
 
 Open resolves paths against the source pane's working directory. Recognized
 source/config extensions, known names such as Makefile, and code MIME types open
@@ -131,8 +139,9 @@ locations preserve the position in Neovim. The editor gets focus after Rexflash
 exits. Ctrl/Shift selections and cancellation retain the source pane's focus.
 Shell text is passed as arguments, never evaluated as a command.
 
-Run `node --test rex/tests/rexflash.test.ts` and
-`luajit rex/tests/copy-mode-routing.lua` to check the wrapper and bindings.
+The path/URI, MIME, and editor configuration tests live in the Rust checkout.
+Run its Cargo tests and `luajit "$HOME/dev/rexflash-perf-startup/tests/lua-launch.lua"`,
+plus `luajit rex/tests/copy-mode-routing.lua` for these bindings.
 
 Startup measurements on this Mac (2026-11-20), from the hint action request to
 the hint appearing in a VT capture:
@@ -151,3 +160,15 @@ The measurements include CLI startup and polling, but exclude physical key
 handling and display rendering. Before/after VT frames matched for hint, flash,
 and scrolling. A mutual-barrier check verified concurrent size/capture calls;
 an error check verified failed size lookup still reports an error without hanging.
+
+Before the native migration on 2026-11-23, bypassing nvm initialization reduced Open's
+Node startup from 377 ms to 68 ms median (12 runs each, alternating before/after,
+short PATH). These runs used empty selection input and stopped at validation,
+excluding the time to open an editor or application.
+
+The native migration was compared against that optimized wrapper using the same
+fixture, alternating 12 runs per version after warmup. Median hint observation
+fell from 181 ms to 156 ms, and selection-to-editor-launch-request time from
+150 ms to 57 ms. The editor request and clipboard were stubbed; these numbers
+exclude application rendering. Real Neovim checks separately verified line/column
+restoration and focus after the overlay closes, including the usual LazyVim config.
