@@ -6,6 +6,7 @@ return function()
 	rex.bind("ctrl+k>x", "close_pane_or_session")
 
 	rex.bind("ctrl+k>c", "session.new")
+	rex.bind("ctrl+k>t", "client.tab.new")
 
 	for index = 1, 9 do
 		rex.bind("ctrl+k>" .. index, "session_goto_number", { index = index })
@@ -71,6 +72,7 @@ return function()
 			return true
 		end)
 	end
+
 	rex.bind("ctrl+k>f", "rexflash_hint")
 	rex.bind("ctrl+k>/", "rexflash_flash")
 	rex.bind("ctrl+k>k", "attention_jump")
