@@ -11,4 +11,4 @@ author: human
 
 ## 明日へ
 
-関連: [[TASKS]]
+関連: [[INDEX]]

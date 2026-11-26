@@ -4,8 +4,8 @@ import { join, resolve, dirname } from 'node:path';
 
 const vault = resolve(process.argv[2] ?? join(homedir(), 'Documents/Obsidian'));
 const codex = resolve(process.argv[3] ?? process.env.CODEX_HOME ?? join(homedir(), '.codex'));
-const base = join(vault, '30_Areas', 'ai');
-const sources = [join(base, 'skills')];
+const base = join(vault, 'skills');
+const sources = [base];
 
 async function stat(path: string) {
   try { return await lstat(path); }

@@ -3,24 +3,24 @@ date: 2026-11-09
 type: guide
 author: codex
 related:
-  - "[[30_Areas/ai/setup]]"
+  - "[[30_Areas/setup]]"
 ---
 
 # エージェント運用のセットアップ
 
 ## 正本と登録
 
-個人・チーム固有のSkillはVaultの `30_Areas/ai/skills/<名前>/` を正本にする。共有Skillは別Gitの `~/dev/skills/skills/<名前>/` を正本とし、共通の `recipes/` も同じリポジトリで管理する。Skill内部の相対参照はsymlinkの実体を基準に解決する。
+個人・チーム固有のSkillはVaultの `skills/<名前>/` を正本にする。共有Skillは別Gitの `~/dev/skills/skills/<名前>/` を正本とし、共通の `recipes/` も同じリポジトリで管理する。Skill内部の相対参照はsymlinkの実体を基準に解決する。
 
 共有先は [GHE jyoshida/skills](https://ghe.corp.yahoo.co.jp/jyoshida/skills)。`orchestration-core`・`gemini-double-check`・`herdr-ops`・`herdr-restart-agents`・`slack-handoff` を置く。`slack-handoff` は本人の指定により現行版のまま移設し、送信先などの設定の汎用化は別途進める。 接続記録とlockも共有リポジトリのローカル `~/dev/skills/skills/slack-handoff/scripts/handoffs/` に保存し、Gitから除外する。Vault内の旧Skillディレクトリと逆向きsymlinkは残さない。
 
-Vaultの `30_Areas/ai/shared-skills` は共有リポジトリのルートへのsymlinkを1本置く。現在の標準配置では `../../../../dev/skills` を指し、共有Skillとrecipesをまとめて参照・編集できる。VaultのGitが追跡するのはリンクだけで、共有本文と履歴はGHE側だけが追跡する。共有Skillは共有側でcommit/pushし、利用者の更新は `git -C ~/dev/skills pull --ff-only` で行う。
+Vaultの `skills/shared-skills` は共有リポジトリのルートへのsymlinkを1本置く。現在の標準配置では `../../../dev/skills` を指し、共有Skillとrecipesをまとめて参照・編集できる。VaultのGitが追跡するのはリンクだけで、共有本文と履歴はGHE側だけが追跡する。共有Skillは共有側でcommit/pushし、利用者の更新は `git -C ~/dev/skills pull --ff-only` で行う。
 
 新しいマシンでは、Vaultの復元に加えて次を実行する。別の場所へcloneする場合はsymlinkの相対パスも合わせる。
 
 ```sh
 git clone git@ghe.corp.yahoo.co.jp:jyoshida/skills.git ~/dev/skills
-ln -s ../../../../dev/skills <Vaultの絶対パス>/30_Areas/ai/shared-skills
+ln -s ../../../dev/skills <Vaultの絶対パス>/skills/shared-skills
 ```
 
 VaultのGitでsymlinkを復元済みなら `ln -s` は不要。Obsidianでの表示・検索はアプリ側で確認する。Dreamingの走査はsymlinkをたどらないため、共有本文はVaultの自動内省対象に含まれない。

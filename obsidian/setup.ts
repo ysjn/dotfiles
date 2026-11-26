@@ -28,7 +28,7 @@ async function seed(from: string, to: string) {
 }
 
 await seed(source, target);
-for (const folder of ['00_Inbox', '10_Daily', '20_Projects', '30_Areas', '40_Resources', '60_Archive', '80_Attachments']) {
+for (const folder of ['00_Inbox', '10_Daily', '20_Projects', '30_Areas', 'skills', '40_Resources', '60_Archive', '80_Attachments']) {
   await directory(join(target, folder));
 }
 console.log(`Obsidian vault ready: ${target} (existing files preserved)`);
