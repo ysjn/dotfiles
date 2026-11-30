@@ -8,7 +8,7 @@ return {
 			require(plugin.main).setup({
 				key = false,
 				nvim = os.getenv("HOME") .. "/dev/dotfiles/rex/copy-mode-nvim",
-				rex = "/Applications/Rex Beta.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex",
+				rex = os.getenv("HOME") .. "/.local/bin/rex",
 			})
 		end,
 	},
