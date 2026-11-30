@@ -186,10 +186,12 @@ Make source changes in `~/dev/rexflash`, rebuild Rust changes, and reload Rex
 after Lua changes. There is no separate runtime checkout to synchronize.
 
 Open resolves paths against the source pane's working directory. Recognized
-source/config extensions, known names such as Makefile, and code MIME types open
-in Neovim in a new pane immediately to the left of the source pane. MIME checks
-exclude binary files, even with a source extension. Ordinary text/Markdown,
-directories, PDFs, images other than SVG, and URLs use macOS Open. Extensionless
+source/config extensions, `.md` Markdown files, known names such as Makefile,
+and code MIME types open in Neovim in a new pane immediately to the left of the
+source pane. Local images, including SVG, are selected in Finder with `open -R`.
+MIME checks exclude binary files from Neovim, even with a source extension.
+HTML (`.html` and `.htm`) uses macOS Open for the default browser.
+Ordinary text, directories, PDFs, and URLs use macOS Open. Extensionless
 `text/plain` files also use macOS Open unless their name is recognized.
 
 `path:line[:column]`, `path#Lline[Ccolumn]`, and local `file://` links with those
