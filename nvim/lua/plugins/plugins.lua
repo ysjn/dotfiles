@@ -15,11 +15,7 @@ return {
     "smart-splits-nvim/smart-splits.nvim",
     version = "^3.0.0",
     cond = function()
-      return vim.env.HERDR_ENV ~= "1"
-        and vim.env.REX_SESSION ~= nil
-        and vim.env.REX_SESSION ~= ""
-        and vim.env.REX_BLOCK ~= nil
-        and vim.env.REX_BLOCK ~= ""
+      return vim.env.HERDR_ENV ~= "1" and vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= ""
     end,
     dependencies = {
       { "rawnly/smart-splits-backend-rex", main = "smart-splits-backend-rex", opts = {} },
