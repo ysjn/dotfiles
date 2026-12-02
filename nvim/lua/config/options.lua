@@ -1,6 +1,7 @@
 vim.opt.breakindent = true
 vim.opt.scrolloff = 30
 vim.opt.foldmethod = "indent"
+vim.opt.listchars:append({ tab = "  " })
 
 -- set root to .git or cwd
 vim.g.root_spec = { ".git", "cwd" }
