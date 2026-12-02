@@ -26,22 +26,43 @@ return function()
 	rex.bind("ctrl+k>b", "client.sidebar.toggle")
 	rex.bind("shift+cmd+p", "client.palette.toggle")
 
-	rex.bind("ctrl+shift+l", function(ctx)
+	local function send_codex_key(ctx, data)
 		local process, err = rex.block.call("com.superlogical.terminal", "process", {
 			session_id = ctx.session_id,
 			block_id = ctx.block_id,
 		})
 		if not process then
-			error(err or "Cannot determine the foreground process for copy mode", 0)
+			error(err or "Cannot determine the foreground process for the Codex shortcut", 0)
 		end
-		-- Codex owns its alternate-screen history, so it must receive the original key.
 		-- shortcut: detects foreground Codex only; extend for SSH if needed.
-		if process.foreground and process.foreground.name == "codex" then
+		if not process.foreground or process.foreground.name ~= "codex" then
 			return false
+		end
+		local written, write_err = rex.block.call("com.superlogical.terminal", "write", {
+			session_id = ctx.session_id,
+			block_id = ctx.block_id,
+			args = { data = data },
+		})
+		if not written then
+			error(write_err or "Cannot send key to Codex", 0)
+		end
+		return true
+	end
+
+	rex.bind("ctrl+k>y", function(ctx)
+		-- CSI u for Ctrl+Shift+L, the Codex select_transcript binding.
+		if send_codex_key(ctx, "\27[108;6u") then
+			return true
 		end
 		local _, copy_err = rex.invoke("copy_mode")
 		if copy_err then
 			error(copy_err, 0)
+		end
+		return true
+	end)
+	rex.bind("ctrl+k>a", function(ctx)
+		if ctx.block_id then
+			send_codex_key(ctx, "\27OS") -- F4 for focus_activity.
 		end
 		return true
 	end)

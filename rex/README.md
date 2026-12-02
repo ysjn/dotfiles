@@ -100,14 +100,20 @@ supports that configuration.
 
 Run `luajit rex/tests/codex-page-scroll.lua` to check routing and error handling.
 
+## Codex activity focus
+
+`Ctrl+K` then lowercase `a` sends `F4` to focus activity in a local Codex pane.
+Use `focus_activity = ["f4"]` under `[tui.keymap.global]` in
+`~/.codex/config.toml` and restart Codex to release `Ctrl+L`.
+
 ## Copy mode
 
 rexpack loads [CJNE/rex-copy-mode](https://github.com/CJNE/rex-copy-mode) from
 `~/.local/share/rex/rexpack/rex-copy-mode`. Its initial lock entry matches the
 previous manual installation, `c749d983c6861813fe4ec08f0d6986832b203232`.
 
-`Ctrl+Shift+L` opens the viewer, or passes through to Codex's `select_transcript`
-when Codex is the foreground process.
+`Ctrl+K` then lowercase `y` opens the viewer. When Codex is the foreground
+process, Rex sends `Ctrl+Shift+L` to trigger Codex's `select_transcript`.
 
 The plugin's `nvim` option points to `copy-mode-nvim` in this repository. This
 wrapper removes the plugin's `-u NONE`, so Neovim loads the usual user config,
