@@ -256,9 +256,31 @@ return {
         permalink = "/blob/{commit}/{file}#L{line_start}-L{line_end}",
         commit = "/commit/{commit}",
       }
+      local lazygit_keys = {}
+      local rex_block = vim.env.REX_BLOCK
+      if rex_block and rex_block ~= "" then
+        local function focus_rex_pane(direction)
+          return function()
+            local cmd = { "rex", "--autostart=false", "focus", "-s", rex_block, direction }
+            local ok, err = pcall(vim.system, cmd, { text = true }, function(result)
+              if result.code ~= 0 then
+                local detail = vim.trim(result.stderr or "")
+                Snacks.notify.warn("Rex focus failed: " .. (detail ~= "" and detail or "exit " .. result.code))
+              end
+            end)
+            if not ok then
+              Snacks.notify.warn("Could not start Rex: " .. tostring(err))
+            end
+          end
+        end
+
+        lazygit_keys.rex_left = { "<M-h>", focus_rex_pane("left"), mode = "t", desc = "Focus Rex pane left" }
+        lazygit_keys.rex_right = { "<M-l>", focus_rex_pane("right"), mode = "t", desc = "Focus Rex pane right" }
+      end
       return {
         notifier = { enabled = true },
         lazygit = {
+          win = { keys = lazygit_keys },
           config = {
             os = {
               -- Keep file edits in the current tab instead of the preset's --remote-tab.
