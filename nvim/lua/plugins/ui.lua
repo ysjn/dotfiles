@@ -1,29 +1,7 @@
 return {
-  { "vimpostor/vim-tpipeline" },
-
   {
     "nvim-lualine/lualine.nvim",
     dependencies = { "folke/snacks.nvim" },
-  },
-
-  {
-    "shortcuts/no-neck-pain.nvim",
-    opts = {
-      width = 200,
-      autocmds = {
-        enableOnVimEnter = true,
-      },
-      buffers = {
-        right = {
-          enabled = false,
-        },
-      },
-      integrations = {
-        dashboard = {
-          enabled = true,
-        },
-      },
-    },
   },
 
   {
@@ -224,14 +202,7 @@ return {
   },
 
   {
-    "rcarriga/nvim-notify",
-    opts = {
-      background_colour = "#000000",
-    },
-  },
-
-  {
-    "ggandor/leap.nvim",
+    url = "https://codeberg.org/andyg/leap.nvim",
     config = function()
       local colors = require("ayu.colors")
       colors.generate(true)
@@ -285,7 +256,39 @@ return {
         permalink = "/blob/{commit}/{file}#L{line_start}-L{line_end}",
         commit = "/commit/{commit}",
       }
+      local lazygit_keys = {}
+      local rex_block = vim.env.REX_BLOCK
+      if rex_block and rex_block ~= "" then
+        local function focus_rex_pane(direction)
+          return function()
+            local cmd = { "rex", "--autostart=false", "focus", "-s", rex_block, direction }
+            local ok, err = pcall(vim.system, cmd, { text = true }, function(result)
+              if result.code ~= 0 then
+                local detail = vim.trim(result.stderr or "")
+                Snacks.notify.warn("Rex focus failed: " .. (detail ~= "" and detail or "exit " .. result.code))
+              end
+            end)
+            if not ok then
+              Snacks.notify.warn("Could not start Rex: " .. tostring(err))
+            end
+          end
+        end
+
+        lazygit_keys.rex_left = { "<M-h>", focus_rex_pane("left"), mode = "t", desc = "Focus Rex pane left" }
+        lazygit_keys.rex_right = { "<M-l>", focus_rex_pane("right"), mode = "t", desc = "Focus Rex pane right" }
+      end
       return {
+        notifier = { enabled = true },
+        lazygit = {
+          win = { keys = lazygit_keys },
+          config = {
+            os = {
+              -- Keep file edits in the current tab instead of the preset's --remote-tab.
+              edit = [[nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote {{filename}}]],
+              editAtLine = [[nvim --server "$NVIM" --remote-send "q" && nvim --server "$NVIM" --remote {{filename}} && nvim --server "$NVIM" --remote-send ":{{line}}<CR>"]],
+            },
+          },
+        },
         dashboard = {
           sections = {
             { section = "header" },

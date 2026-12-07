@@ -1,3 +1,4 @@
 *.log
 .claude
 .serena
+/rex/rexpack-lock.json.state*
