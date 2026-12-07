@@ -10,6 +10,7 @@ continuous = false
 
 [decorations.active.border]
 enabled = true
+color = "#80A8F7"
 
 [bindings]
 window_focus_west = "ctrl + shift - h"
@@ -31,6 +32,7 @@ window_stack = "ctrl + shift - s"
 window_unstack = "ctrl + shift - u"
 
 window_manage = "ctrl + shift - m"
+window_copyrule = "ctrl + shift - c"
 
 [windows.dialogs]
 title = ".*"
@@ -58,4 +60,14 @@ bundle_id = "com.google.Chrome"
 floating = true
 manage = false
 dont_focus = true
+
+[windows.cleanshot]
+title = ".*"
+bundle_id = "pl.maketheweb.cleanshotx"
+floating = true
+
+[windows.zoom_us]
+bundle_id = "us.zoom.xos"
+title = ".*"
+floating = true
 
