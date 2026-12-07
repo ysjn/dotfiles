@@ -32,7 +32,6 @@ window_stack = "ctrl + shift - s"
 window_unstack = "ctrl + shift - u"
 
 window_manage = "ctrl + shift - m"
-window_copyrule = "ctrl + shift - c"
 
 [windows.dialogs]
 title = ".*"
