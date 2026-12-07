@@ -3,7 +3,6 @@ focus_follows_mouse = false
 mouse_follows_focus = false
 animation_speed = 25.0
 preset_column_widths = [0.495, 0.75]
-window_hidden_ratio = 1.0
 
 [swipe]
 continuous = false
