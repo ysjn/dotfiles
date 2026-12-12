@@ -69,15 +69,23 @@ update it with Git, run `rexpack build rexflash`, then reload Rex. Changes do
 not need a push before local use. Opening Rex and checking or reloading its
 config never builds or downloads plugins.
 
-## Codex line scrolling
+## Codex and Antigravity CLI line scrolling
 
-When Codex is the local foreground process, `Ctrl+B` sends three `PageUp` keys
-and `Ctrl+F` sends three `PageDown` keys. With the Codex configuration below,
-each shortcut scrolls three lines in the fullscreen conversation without
-entering selection mode and replaces those keys' input-cursor movement in Codex.
-Other programs receive the original keys, including Codex reached through SSH.
-The handler writes the page-key escape sequences directly to the source pane;
-Rex does not allow `rex.client.queue` inside a key handler.
+`Ctrl+B` and `Ctrl+F` run the `agent_line_scroll` action in `actions.lua`
+(with key repeat enabled):
+
+- When Codex is the local foreground process, `Ctrl+B` sends three `PageUp` keys
+  and `Ctrl+F` sends three `PageDown` keys directly to the pane. With the Codex
+  configuration below, each shortcut scrolls three lines in the fullscreen
+  conversation without entering selection mode and replaces those keys'
+  input-cursor movement in Codex.
+- When Antigravity CLI (`antigravity`, `agy`, or `node` running
+  `.../gemini-double-check/scripts/gateway.ts`) is the local foreground process
+  on the primary screen (inline mode), the action queues `client.scroll.lines`
+  (`-3` / `3`) to scroll Rex's terminal scrollback by three lines.
+- On the alternate screen (e.g., `/diff` or `/artifact`), and for other
+  programs including SSH sessions, the action queues `pane.send_key` to forward
+  the original key to the terminal.
 
 Add this section to `~/.codex/config.toml`, then restart Codex:
 

@@ -157,3 +157,70 @@ rex.action({
 		end
 	end,
 })
+
+local function is_antigravity_process(foreground)
+	if not foreground then
+		return false
+	end
+	if foreground.name == "antigravity" or foreground.name == "agy" then
+		return true
+	end
+	return foreground.name == "node"
+		and type(foreground.script) == "string"
+		and foreground.script:match("/gemini%-double%-check/scripts/gateway%.ts$") ~= nil
+end
+
+rex.action({
+	name = "agent_line_scroll",
+	title = "Scroll Agent View by Lines",
+	repeats = true,
+	args = {
+		type = "object",
+		properties = {
+			direction = { type = "string", enum = { "up", "down" } },
+			key = { type = "string" },
+		},
+		required = { "direction", "key" },
+		additionalProperties = false,
+	},
+	run = function(ctx, args)
+		local page = args.direction == "up" and "\27[5~" or "\27[6~"
+		local lines = args.direction == "up" and -3 or 3
+		if not ctx.block_id then
+			return
+		end
+		local process, err = rex.block.call("com.superlogical.terminal", "process", {
+			session_id = ctx.session_id,
+			block_id = ctx.block_id,
+		})
+		if not process then
+			error(err or "Cannot determine the foreground process for page scrolling", 0)
+		end
+		local foreground = process.foreground
+		if foreground and foreground.name == "codex" then
+			local written, write_err = rex.block.call("com.superlogical.terminal", "write", {
+				session_id = ctx.session_id,
+				block_id = ctx.block_id,
+				args = { data = page:rep(3) },
+			})
+			if not written then
+				error(write_err or "Cannot send page key to Codex", 0)
+			end
+			return
+		end
+		if is_antigravity_process(foreground) then
+			local modes, modes_err = rex.block.call("com.superlogical.terminal", "modes", {
+				session_id = ctx.session_id,
+				block_id = ctx.block_id,
+			})
+			if not modes then
+				error(modes_err or "Cannot determine the terminal screen mode for Antigravity scrolling", 0)
+			end
+			if modes.screen == "primary" then
+				rex.client.queue("client.scroll.lines", { count = lines })
+				return
+			end
+		end
+		rex.client.queue("pane.send_key", { key = args.key })
+	end,
+})
