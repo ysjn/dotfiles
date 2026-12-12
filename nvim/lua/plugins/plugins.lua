@@ -1,21 +1,9 @@
 return {
   {
-    "lmilojevicc/herdr-splits.nvim",
-    cond = vim.env.HERDR_ENV == "1",
-    event = "VeryLazy",
-    config = function()
-      require("herdr-splits").setup({
-        nav_keys = { left = "<M-h>", down = "<M-j>", up = "<M-k>", right = "<M-l>" },
-        resize_keys = { left = "<M-S-h>", down = "<M-S-j>", up = "<M-S-k>", right = "<M-S-l>" },
-        nav_at_edge = "stop",
-      })
-    end,
-  },
-  {
     "smart-splits-nvim/smart-splits.nvim",
     version = "^3.0.0",
     cond = function()
-      return vim.env.HERDR_ENV ~= "1" and vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= ""
+      return vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= ""
     end,
     dependencies = {
       { "rawnly/smart-splits-backend-rex", main = "smart-splits-backend-rex", opts = {} },

@@ -32,13 +32,6 @@ rm -rf $HOME/.config/nvim/.git
 brew tap homebrew/cask-fonts
 brew install --cask font-jetbrains-mono-nerd-font
 
-# install herdr
-brew install herdr
-
-# create symbolic link for herdr config
-mkdir -p "$HOME/.config/herdr"
-ln -snfv "$HOME/dev/dotfiles/herdr/config.toml" "$HOME/.config/herdr/config.toml"
-
 # create symbolic link for Rex config
 mkdir -p "$HOME/.config/rex"
 ln -snfv "$HOME/dev/dotfiles/rex/init.lua" "$HOME/.config/rex/init.lua"

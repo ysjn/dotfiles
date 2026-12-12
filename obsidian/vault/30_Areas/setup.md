@@ -12,7 +12,7 @@ related:
 
 個人・チーム固有のSkillはVaultの `skills/<名前>/` を正本にする。共有Skillは別Gitの `~/dev/skills/skills/<名前>/` を正本とし、共通の `recipes/` も同じリポジトリで管理する。Skill内部の相対参照はsymlinkの実体を基準に解決する。
 
-共有先は [GHE jyoshida/skills](https://ghe.corp.yahoo.co.jp/jyoshida/skills)。`orchestration-core`・`gemini-double-check`・`herdr-ops`・`herdr-restart-agents`・`slack-handoff` を置く。`slack-handoff` は本人の指定により現行版のまま移設し、送信先などの設定の汎用化は別途進める。 接続記録とlockも共有リポジトリのローカル `~/dev/skills/skills/slack-handoff/scripts/handoffs/` に保存し、Gitから除外する。Vault内の旧Skillディレクトリと逆向きsymlinkは残さない。
+共有先は [GHE jyoshida/skills](https://ghe.corp.yahoo.co.jp/jyoshida/skills)。`orchestration-core`・`gemini-double-check`・`restart-agents`・`slack-handoff`・`aidlc-skill-feedback` を置く。`slack-handoff` は本人の指定により現行版のまま移設し、送信先などの設定の汎用化は別途進める。 接続記録とlockも共有リポジトリのローカル `~/dev/skills/skills/slack-handoff/scripts/handoffs/` に保存し、Gitから除外する。Vault内の旧Skillディレクトリと逆向きsymlinkは残さない。
 
 Vaultの `skills/shared-skills` は共有リポジトリのルートへのsymlinkを1本置く。現在の標準配置では `../../../dev/skills` を指し、共有Skillとrecipesをまとめて参照・編集できる。VaultのGitが追跡するのはリンクだけで、共有本文と履歴はGHE側だけが追跡する。共有Skillは共有側でcommit/pushし、利用者の更新は `git -C ~/dev/skills pull --ff-only` で行う。
 
