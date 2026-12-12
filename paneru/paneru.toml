@@ -1,6 +1,5 @@
 [options]
 focus_follows_mouse = false
-mouse_follows_focus = false
 animation_speed = 25.0
 preset_column_widths = [0.495, 0.75]
 
@@ -9,19 +8,22 @@ continuous = false
 
 [decorations.active.border]
 enabled = true
-color = "#80A8F7"
+color = "#ff0044"
 
 [bindings]
+# focus
 window_focus_west = "ctrl + shift - h"
-window_focus_north = "ctrl + shift - k"
-window_focus_south = "ctrl + shift - j"
+window_virtualfocus_north = "ctrl + shift - k"
+window_virtualfocus_south = "ctrl + shift - j"
 window_focus_east = "ctrl + shift - l"
+mouse_nextdisplay = "ctrl + shift - d"
 
-window_focus_first = "ctrl + shift - 1"
-window_focus_last = "ctrl + shift - 9"
-
+# move
 window_swap_west = "ctrl + shift - comma"
+window_virtualmove_north = "ctrl + shift - p"
+window_virtualmove_south = "ctrl + shift - n"
 window_swap_east = "ctrl + shift - period"
+window_nextdisplay = "ctrl + shift + cmd - d"
 
 window_center = "ctrl + shift - 0"
 window_resize = "ctrl + shift - r"
@@ -31,6 +33,13 @@ window_stack = "ctrl + shift - s"
 window_unstack = "ctrl + shift - u"
 
 window_manage = "ctrl + shift - m"
+# window_togglefloatlayer = "ctrl + shift - o"
+
+overview = "ctrl + shift - o"
+
+[windows.all]
+title = ".*"
+vertical_padding = 2
 
 [windows.dialogs]
 title = ".*"
@@ -68,4 +77,14 @@ floating = true
 bundle_id = "us.zoom.xos"
 title = ".*"
 floating = true
+
+[windows.archive_utility]
+bundle_id = "com.apple.archiveutility"
+title = ".*"
+floating = true
+
+[windows.device_hub]
+bundle_id = "com.apple.dt.Devices"
+title = ".*"
+width = 0.2
 
