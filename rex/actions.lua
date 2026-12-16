@@ -152,6 +152,13 @@ rex.action({
 	end,
 })
 
+local function is_opencode_process(foreground)
+	if not foreground then
+		return false
+	end
+	return foreground.name == "opencode" or foreground.name == ".opencode"
+end
+
 local function is_antigravity_process(foreground)
 	if not foreground then
 		return false
@@ -199,6 +206,19 @@ rex.action({
 			})
 			if not written then
 				error(write_err or "Cannot send page key to Codex", 0)
+			end
+			return
+		end
+		if is_opencode_process(foreground) then
+			-- CSI u for Ctrl+Alt+Y / Ctrl+Alt+E (OpenCode V2 default session.line.up/down).
+			local line_key = args.direction == "up" and "\27[121;7u" or "\27[101;7u"
+			local written, write_err = rex.block.call("com.superlogical.terminal", "write", {
+				session_id = ctx.session_id,
+				block_id = ctx.block_id,
+				args = { data = line_key:rep(3) },
+			})
+			if not written then
+				error(write_err or "Cannot send line scroll key to OpenCode", 0)
 			end
 			return
 		end

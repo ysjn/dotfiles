@@ -79,6 +79,11 @@ config never builds or downloads plugins.
   configuration below, each shortcut scrolls three lines in the fullscreen
   conversation without entering selection mode and replaces those keys'
   input-cursor movement in Codex.
+- When OpenCode (`opencode` or `.opencode`) is the local foreground process,
+  `Ctrl+B` sends three `Ctrl+Alt+Y` CSI u sequences (`\27[121;7u`) and `Ctrl+F`
+  sends three `Ctrl+Alt+E` CSI u sequences (`\27[101;7u`) directly to the pane,
+  matching OpenCode V2's default `session.line.up` / `session.line.down`
+  bindings without customizing OpenCode scroll keybinds.
 - When Antigravity CLI (`antigravity`, `agy`, or `node` running
   `.../gemini-double-check/scripts/gateway.ts`) is the local foreground process
   on the primary screen (inline mode), the action queues `client.scroll.lines`

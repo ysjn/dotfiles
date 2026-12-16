@@ -41,8 +41,8 @@ local action = assert(actions.agent_line_scroll)
 assert(action.repeats == true, "Scroll action must support key repeat")
 
 for key, spec in pairs({
-	b = { direction = "up", page = "\27[5~", lines = -3 },
-	f = { direction = "down", page = "\27[6~", lines = 3 },
+	b = { direction = "up", page = "\27[5~", opencode_line = "\27[121;7u", lines = -3 },
+	f = { direction = "down", page = "\27[6~", opencode_line = "\27[101;7u", lines = 3 },
 }) do
 	local binding = assert(bindings["ctrl+" .. key])
 	assert(binding.action == "agent_line_scroll")
@@ -53,6 +53,16 @@ for key, spec in pairs({
 	action.run(context, binding.args)
 	assert(#sent == 1 and sent[1] == spec.page:rep(3) and #queued == 0,
 		"Codex shortcut must send three line-scroll keys")
+
+	for _, foreground in ipairs({
+		{ name = "opencode" },
+		{ name = ".opencode" },
+	}) do
+		process, modes, sent, queued = { foreground = foreground }, { screen = "alternate" }, {}, {}
+		action.run(context, binding.args)
+		assert(#sent == 1 and sent[1] == spec.opencode_line:rep(3) and #queued == 0,
+			"OpenCode shortcut must send three default line-scroll keys")
+	end
 
 	for _, foreground in ipairs({
 		{ name = "antigravity" },
@@ -105,6 +115,14 @@ for key, spec in pairs({
 	write_error = nil
 	ok, err = pcall(action.run, context, binding.args)
 	assert(not ok and tostring(err):find("Cannot send page key to Codex", 1, true) and #sent == 0)
+	write_fails = false
+
+	process, write_fails, write_error = { foreground = { name = "opencode" } }, true, "write failed"
+	ok, err = pcall(action.run, context, binding.args)
+	assert(not ok and tostring(err):find(write_error, 1, true) and #sent == 0 and #queued == 0)
+	write_error = nil
+	ok, err = pcall(action.run, context, binding.args)
+	assert(not ok and tostring(err):find("Cannot send line scroll key to OpenCode", 1, true) and #sent == 0)
 	write_fails = false
 
 	process, modes, modes_error = { foreground = { name = "antigravity" } }, nil, "modes failed"
