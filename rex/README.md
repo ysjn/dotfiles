@@ -110,17 +110,10 @@ supports that configuration.
 
 Run `luajit rex/tests/codex-page-scroll.lua` to check routing and error handling.
 
-## Codex activity focus
-
-`Ctrl+K` then lowercase `a` sends `F4` to focus activity in a local Codex pane.
-Use `focus_activity = ["f4"]` under `[tui.keymap.global]` in
-`~/.codex/config.toml` and restart Codex to release `Ctrl+L`.
-
 ## Copy mode
 
 `Ctrl+K` then lowercase `y` enters Rex's built-in copy mode via
-`pane.copy_mode.enter`. When Codex is the foreground process, Rex sends
-`Ctrl+Shift+L` to trigger Codex's `select_transcript`.
+`pane.copy_mode.enter`.
 
 ## Jump to an agent needing attention
 
