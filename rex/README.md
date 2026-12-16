@@ -20,10 +20,10 @@ After changing any Lua configuration file, run `rex config check` and
 
 ## Plugin management
 
-[rexpack](https://github.com/tenfyzhong/rexpack) manages Copy Mode and the
-custom Rexflash fork. Smart Splits continues to use the checkout managed by
-Neovim's lazy.nvim. The manager itself is installed at `~/.config/rex/rexpack`
-(initially commit `ea41b6f71e59d6e045e8e8b21e3a400991e4f24e`).
+[rexpack](https://github.com/tenfyzhong/rexpack) manages the custom Rexflash
+fork. Smart Splits continues to use the checkout managed by Neovim's lazy.nvim.
+The manager itself is installed at `~/.config/rex/rexpack` (initially commit
+`ea41b6f71e59d6e045e8e8b21e3a400991e4f24e`).
 
 For a new installation, clone the manager and link its shared configuration:
 
@@ -44,25 +44,22 @@ The SSH URLs use this Mac's `github-ysjn` host alias. `.zshrc` adds the manager'
 beside its repository. `rexpack_config.lua` reads this list for both Rex and the
 CLI, using absolute paths through the config symlink. Add new plugins to this
 table, then run `rexpack install`, check the config, and reload Rex. Managed
-checkouts live at `~/.local/share/rex/rexpack` by default. Copy Mode sets
-`dev = false` to use its managed checkout. Rexflash explicitly sets
-`dir = ~/dev/rexflash`, sharing one checkout for development and execution.
+checkouts live at `~/.local/share/rex/rexpack` by default. Rexflash explicitly
+sets `dir = ~/dev/rexflash`, sharing one checkout for development and execution.
 Rexpack loads and explicitly builds that directory; it does not clone, update,
 or lock the local source. No Homebrew Rexflash installation is required.
 
 ```sh
 rexpack list
 rexpack install                  # install missing declarations at locked commits
-rexpack update rex-copy-mode      # update one plugin and its lock entry
 rexpack build rexflash            # rebuild the local ~/dev/rexflash checkout
 rex config check
 rex config reload
 ```
 
 Commit `rexpack-lock.json` with intentional managed-plugin updates; its `.state`
-file is ignored. To recover an earlier Copy Mode version, restore the earlier
-lockfile, run `rexpack restore`, and reload Rex. Local Rexflash is excluded from
-this lockfile and must be changed through Git in `~/dev/rexflash`.
+file is ignored. Local Rexflash is excluded from this lockfile and must be
+changed through Git in `~/dev/rexflash`.
 
 The unified Rexflash checkout currently uses `perf/startup-latency`. Edit or
 update it with Git, run `rexpack build rexflash`, then reload Rex. Changes do
@@ -121,34 +118,9 @@ Use `focus_activity = ["f4"]` under `[tui.keymap.global]` in
 
 ## Copy mode
 
-rexpack loads [CJNE/rex-copy-mode](https://github.com/CJNE/rex-copy-mode) from
-`~/.local/share/rex/rexpack/rex-copy-mode`. Its initial lock entry matches the
-previous manual installation, `c749d983c6861813fe4ec08f0d6986832b203232`.
-
-`Ctrl+K` then lowercase `y` opens the viewer. When Codex is the foreground
-process, Rex sends `Ctrl+Shift+L` to trigger Codex's `select_transcript`.
-
-The plugin's `nvim` option points to `copy-mode-nvim` in this repository. This
-wrapper removes the plugin's `-u NONE`, so Neovim loads the usual user config,
-then adds a viewer-local `q` mapping after the plugin's startup commands.
-`q` closes the viewer without copying, including while selecting text.
-`Esc` retains its normal selection and terminal-mode cancellation behavior.
-`y` and visual-mode `Enter` retain the plugin's copy behavior.
-
-The viewer still overrides display options needed for scrollback, such as
-hiding the status line. The plugin's `-i NONE` and `-n` remain in place to
-disable ShaDa and swap files in this disposable viewer.
-
-The plugin's runtime files remain unmodified. Updating those files preserves
-the custom keys; keep the `nvim` option pointing to this executable wrapper.
-The wrapper uses `/opt/homebrew/bin/nvim`, matching this Mac's installation.
-
-Copy-mode viewers skip Lazy's automatic plugin update checks at startup.
-They still load the usual Neovim config and plugins. Regular Neovim sessions
-continue to check for updates.
-
-Wrapper changes apply to newly opened viewers. An already open viewer keeps
-its existing mappings until it closes.
+`Ctrl+K` then lowercase `y` enters Rex's built-in copy mode via
+`pane.copy_mode.enter`. When Codex is the foreground process, Rex sends
+`Ctrl+Shift+L` to trigger Codex's `select_transcript`.
 
 ## Jump to an agent needing attention
 

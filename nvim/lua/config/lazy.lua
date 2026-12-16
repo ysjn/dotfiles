@@ -32,7 +32,7 @@ require("lazy").setup({
   install = {
     -- colorscheme = { "tokyonight", "habamax" }
   },
-  checker = { enabled = vim.g.rex_copy_mode_directory == nil },
+  checker = { enabled = true }, -- automatically check for plugin updates
   performance = {
     rtp = {
       -- disable some rtp plugins

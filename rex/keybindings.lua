@@ -55,7 +55,7 @@ return function()
 		if send_codex_key(ctx, "\27[108;6u") then
 			return true
 		end
-		local _, copy_err = rex.invoke("copy_mode")
+		local _, copy_err = rex.client.perform({ action = "pane.copy_mode.enter" })
 		if copy_err then
 			error(copy_err, 0)
 		end

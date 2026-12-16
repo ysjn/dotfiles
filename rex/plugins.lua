@@ -1,18 +1,5 @@
 return {
 	{
-		name = "rex-copy-mode",
-		url = "git@github-ysjn:CJNE/rex-copy-mode.git",
-		main = "copy-mode",
-		dev = false,
-		config = function(plugin)
-			require(plugin.main).setup({
-				key = false,
-				nvim = os.getenv("HOME") .. "/dev/dotfiles/rex/copy-mode-nvim",
-				rex = os.getenv("HOME") .. "/.local/bin/rex",
-			})
-		end,
-	},
-	{
 		name = "rexflash",
 		dir = os.getenv("HOME") .. "/dev/rexflash",
 		main = "rexflash",
