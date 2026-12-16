@@ -1,3 +1,7 @@
+local function is_placed(block)
+	return block.placement == "placed" and type(block.window_id) == "string" and block.window_id ~= ""
+end
+
 local confirming_sessions = {}
 rex.action({
 	name = "close_pane_or_session",
@@ -13,11 +17,49 @@ rex.action({
 		if not result then
 			error(err, 0)
 		end
-		if #result.blocks > 1 then
-			rex.client.queue("pane.close")
+		local blocks = result.blocks or {}
+		local current
+		for _, block in ipairs(blocks) do
+			if block.block_id == ctx.block_id then
+				current = block
+				break
+			end
+		end
+		if not current then
+			error("閉じるpaneの構成が変わりました。", 0)
+		end
+		if #blocks > 1 then
+			if is_placed(current) then
+				local window_blocks = 0
+				local has_other_window = false
+				for _, block in ipairs(blocks) do
+					if is_placed(block) then
+						if block.window_id == current.window_id then
+							window_blocks = window_blocks + 1
+						else
+							has_other_window = true
+						end
+					end
+				end
+				if window_blocks > 1 then
+					rex.client.queue("pane.close")
+					return
+				end
+				if has_other_window then
+					rex.client.queue("client.tab.close")
+					return
+				end
+			end
+			local closed, close_err = rex.call("block.close", {
+				session_id = ctx.session_id,
+				block_id = ctx.block_id,
+			})
+			if not closed then
+				error(close_err, 0)
+			end
 			return
 		end
-		if #result.blocks ~= 1 or result.blocks[1].block_id ~= ctx.block_id then
+		if #blocks ~= 1 or blocks[1].block_id ~= ctx.block_id then
 			error("閉じるpaneの構成が変わりました。", 0)
 		end
 		local view, view_err = rex.call("session.view", { session_id = ctx.session_id })
@@ -59,7 +101,8 @@ end run]],
 		if not result then
 			error(err, 0)
 		end
-		if #result.blocks ~= 1 or result.blocks[1].block_id ~= ctx.block_id then
+		local after_blocks = result.blocks or {}
+		if #after_blocks ~= 1 or after_blocks[1].block_id ~= ctx.block_id then
 			error("確認中にpane構成が変わったため、閉じませんでした。", 0)
 		end
 		local closed, close_err = rex.call("session.destroy", { session_id = ctx.session_id })

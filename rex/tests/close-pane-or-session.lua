@@ -2,9 +2,11 @@
 local root = assert(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*[/\\])"))
 local actions, bindings = {}, {}
 local ctx = { session_id = "session:test", block_id = "block:current" }
-local current = { block_id = ctx.block_id, window_id = "window:first" }
-local other = { block_id = "block:other", window_id = "window:second", placement = "detached" }
-local blocks, after_dialog, lookups, queued, prompts, destroyed, exec_result, call_error, on_prompt, exec_throw
+local current = { block_id = ctx.block_id, window_id = "window:first", placement = "placed" }
+local sibling = { block_id = "block:sibling", window_id = "window:first", placement = "placed" }
+local other_tab = { block_id = "block:other-tab", window_id = "window:second", placement = "placed" }
+local detached = { block_id = "block:detached", placement = "detached" }
+local blocks, after_dialog, lookups, queued, closed_blocks, prompts, destroyed, exec_result, call_error, on_prompt, exec_throw
 local label = [[名前 "quoted"; $(not-a-command)]]
 local config = assert(loadfile(root .. "../actions.lua"))
 setfenv(config, setmetatable({
@@ -21,14 +23,18 @@ setfenv(config, setmetatable({
 			elseif method == "session.view" then
 				if call_error == "view" then return nil, "view failed" end
 				return { label = label }
+			elseif method == "block.close" then
+				assert(args.block_id == ctx.block_id, "Close only the targeted block")
+				if call_error == "close_block" then return nil, "block close failed" end
+				closed_blocks = closed_blocks + 1
+				return { block_id = ctx.block_id }
 			end
 			assert(method == "session.destroy")
 			destroyed = destroyed + 1
 			return {}
 		end,
 		client = { queue = function(name)
-			assert(name == "pane.close", "Delegate pane closure to client pane.close for Undo Close")
-			queued = queued + 1
+			queued[#queued + 1] = name
 		end },
 		exec = function(argv, opts)
 			prompts = prompts + 1
@@ -51,35 +57,70 @@ assert(bindings["ctrl+k>shift+x"] == "session.undo_close")
 local close = assert(actions.close_pane_or_session)
 local function reset()
 	blocks, after_dialog = { current }, nil
-	lookups, queued, prompts, destroyed = 0, 0, 0, 0
+	lookups, queued, closed_blocks, prompts, destroyed = 0, {}, 0, 0, 0
 	exec_result = { ok = true, stdout = "close\n" }
 	call_error, on_prompt, exec_throw = nil, nil, nil
 end
 local function fails()
 	assert(not pcall(close, ctx), "Expected safe failure")
-	assert(destroyed == 0 and queued == 0)
+	assert(destroyed == 0 and #queued == 0 and closed_blocks == 0)
 end
 
+-- Multiple panes in the same tab -> close pane via client pane.close (Undo Close supported).
 reset()
-blocks = { current, other }
+blocks = { current, sibling }
 close(ctx)
-assert(queued == 1 and prompts == 0 and destroyed == 0, "Close the focused pane via client pane.close so Undo Close can restore it")
+assert(#queued == 1 and queued[1] == "pane.close" and closed_blocks == 0 and prompts == 0 and destroyed == 0,
+	"Close the focused pane via client pane.close when another pane exists in the same tab")
+
+-- Multiple panes in the same tab AND another tab -> still close only the pane.
+reset()
+blocks = { current, sibling, other_tab }
+close(ctx)
+assert(#queued == 1 and queued[1] == "pane.close" and closed_blocks == 0 and prompts == 0 and destroyed == 0,
+	"Close only the focused pane when the current tab still has other panes")
+
+-- Last pane in the current tab, with another tab in the session -> close tab via client.tab.close (Undo Close supported).
+reset()
+blocks = { current, other_tab }
+close(ctx)
+assert(#queued == 1 and queued[1] == "client.tab.close" and closed_blocks == 0 and prompts == 0 and destroyed == 0,
+	"Close the tab via client.tab.close when closing its last pane and another tab remains")
+
+-- Last pane in the only tab, but a detached block exists -> close only this block without destroying the session.
+reset()
+blocks = { current, detached }
+close(ctx)
+assert(#queued == 0 and closed_blocks == 1 and prompts == 0 and destroyed == 0,
+	"Close only the block directly when no other tab exists but a detached block remains")
 
 reset()
+blocks, call_error = { current, detached }, "close_block"
+fails()
+assert(prompts == 0)
+
+-- Focused block disappeared even though other blocks remain -> fail safely without closing another pane/tab.
+reset()
+blocks = { sibling, other_tab }
+fails()
+assert(prompts == 0)
+
+-- Last pane in the last tab (only block in session) -> confirm and destroy session.
+reset()
 close(ctx)
-assert(prompts == 1 and destroyed == 1 and queued == 0 and lookups == 2)
+assert(prompts == 1 and destroyed == 1 and #queued == 0 and closed_blocks == 0 and lookups == 2)
 
 for _, response in ipairs({ "cancel\n", "", "close\nextra" }) do
 	reset()
 	exec_result.stdout = response
 	close(ctx)
-	assert(destroyed == 0 and queued == 0 and lookups == 1, "Only explicit approval may close a session")
+	assert(destroyed == 0 and #queued == 0 and closed_blocks == 0 and lookups == 1, "Only explicit approval may close a session")
 end
 
 reset()
 exec_result = { ok = false, timed_out = true }
 close(ctx)
-assert(destroyed == 0 and queued == 0)
+assert(destroyed == 0 and #queued == 0 and closed_blocks == 0)
 
 for _, failure in ipairs({ 1, 2, "view" }) do
 	reset()
@@ -87,14 +128,14 @@ for _, failure in ipairs({ 1, 2, "view" }) do
 	fails()
 end
 
-for _, changed in ipairs({ {}, { current, other }, { other } }) do
+for _, changed in ipairs({ {}, { current, other_tab }, { other_tab } }) do
 	reset()
 	after_dialog = changed
 	fails()
 end
 
 reset()
-blocks = { other }
+blocks = { other_tab }
 fails()
 assert(prompts == 0)
 
@@ -119,4 +160,4 @@ assert(prompts == 1 and destroyed == 1, "Repeated keys must not open concurrent 
 reset()
 assert(not pcall(close, {}))
 assert(lookups == 0 and destroyed == 0)
-print("PASS: pane closure, explicit approval, cancellation, timeout, changing layouts, lookup errors, and repeated keys")
+print("PASS: pane closure, tab closure, detached fallback, explicit approval, cancellation, timeout, changing layouts, lookup errors, and repeated keys")

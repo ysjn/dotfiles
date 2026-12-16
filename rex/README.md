@@ -138,13 +138,20 @@ Run `luajit rex/tests/attention-jump.lua` to check selection and error handling.
 
 ## Closing panes and sessions
 
-`Ctrl+K`, then `x` delegates to the client's `pane.close` action when other
-panes remain in the session, so closed panes can be restored with Undo Close
-(`Ctrl+K`, then `Shift+X`, or `Shift+Cmd+T`) within Rex's undo window.
-For the last pane in the session, including other tabs and detached panes,
-it asks before closing the session and its running process. The macOS dialog
-defaults to Close (Enter), supports Cancel (Esc), and cancels after 20 seconds.
-If the pane layout changes while the dialog is open, nothing is closed.
+`Ctrl+K`, then `x` closes resources in three steps:
+
+- When other panes remain in the current tab, it queues the client's `pane.close`
+  action so closed panes can be restored with Undo Close (`Ctrl+K`, then
+  `Shift+X`, or `Shift+Cmd+T`) within Rex's undo window.
+- When it is the last pane in the current tab and other tabs remain in the
+  session, it queues `client.tab.close` so the tab closes and can also be
+  restored with Undo Close. (If only detached blocks remain in the session, it
+  closes only the targeted block directly via `block.close` without triggering
+  last-tab session closure.)
+- For the last pane in the session (no other tabs or detached panes), it asks
+  before closing the session and its running process. The macOS dialog defaults
+  to Close (Enter), supports Cancel (Esc), and cancels after 20 seconds. If the
+  pane layout changes while the dialog is open, nothing is closed.
 
 Run `luajit rex/tests/close-pane-or-session.lua` to check this behavior.
 
