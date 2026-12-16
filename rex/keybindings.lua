@@ -4,6 +4,7 @@ return function()
 	rex.bind("ctrl+k>h", "pane.split.down")
 	rex.bind("ctrl+k>z", "pane.zoom")
 	rex.bind("ctrl+k>x", "close_pane_or_session")
+	rex.bind("ctrl+k>shift+x", "session.undo_close")
 
 	rex.bind("ctrl+k>shift+c", "session.new")
 	rex.bind("ctrl+k>c", "client.tab.new")

@@ -161,8 +161,9 @@ Run `luajit rex/tests/attention-jump.lua` to check selection and error handling.
 
 ## Closing panes and sessions
 
-`Ctrl+K`, then `x` closes the focused pane and its running process without a
-confirmation when other panes remain in the session.
+`Ctrl+K`, then `x` delegates to the client's `pane.close` action when other
+panes remain in the session, so closed panes can be restored with Undo Close
+(`Ctrl+K`, then `Shift+X`, or `Shift+Cmd+T`) within Rex's undo window.
 For the last pane in the session, including other tabs and detached panes,
 it asks before closing the session and its running process. The macOS dialog
 defaults to Close (Enter), supports Cancel (Esc), and cancels after 20 seconds.
