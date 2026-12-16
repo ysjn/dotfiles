@@ -52,6 +52,7 @@ alias bd='bun dev'
 alias bb='bun run build'
 
 alias difit='npx difit@latest @ origin/develop --clean'
+alias oc='opencode'
 
 gbl() {
   branchList=($(git for-each-ref refs/heads/ --format="%(refname:short)"));
