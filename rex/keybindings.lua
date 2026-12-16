@@ -74,6 +74,7 @@ return function()
 	rex.bind("ctrl+k>f", "rexflash_hint")
 	rex.bind("ctrl+k>/", "rexflash_flash")
 	rex.bind("ctrl+k>k", "attention_jump")
+	rex.bind("ctrl+k>g", "open_lazygit")
 
 	rex.mode("resize", { exclusive = true })
 	rex.bind("ctrl+k>r", "client.mode.enter", { name = "resize" })

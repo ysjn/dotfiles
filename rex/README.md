@@ -155,6 +155,16 @@ Run `luajit rex/tests/attention-jump.lua` to check selection and error handling.
 
 Run `luajit rex/tests/close-pane-or-session.lua` to check this behavior.
 
+## Opening Lazygit
+
+`Ctrl+K`, then `g` splits a new pane immediately to the right of the focused
+pane and launches `lazygit` in the focused pane's current working directory
+(falling back from the foreground process's `cwd` to ancestor/child processes
+and the terminal's reported OSC 7 `pwd`). When `lazygit` exits, the pane closes
+automatically.
+
+Run `luajit rex/tests/open-lazygit.lua` to check this behavior.
+
 ## Rexflash
 
 `Ctrl+K`, then `f` labels targets; `Ctrl+K`, then `/` searches text.

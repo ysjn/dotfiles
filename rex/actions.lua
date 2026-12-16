@@ -281,3 +281,81 @@ rex.action({
 		rex.client.queue("pane.send_key", { key = args.key })
 	end,
 })
+
+local function decode_file_url(url)
+	if type(url) ~= "string" or url == "" then
+		return nil
+	end
+	if url:sub(1, 1) == "/" then
+		return url
+	end
+	local path = url:match("^file://[^/]*(/.*)$")
+	if not path then
+		return nil
+	end
+	return (path:gsub("%%(%x%x)", function(hex)
+		return string.char(tonumber(hex, 16))
+	end))
+end
+
+local function resolve_pane_cwd(session_id, block_id)
+	local process = rex.block.call("com.superlogical.terminal", "process", {
+		session_id = session_id,
+		block_id = block_id,
+	})
+	if process then
+		if process.foreground and type(process.foreground.cwd) == "string" and process.foreground.cwd ~= "" then
+			return process.foreground.cwd
+		end
+		for _, ancestor in ipairs(process.ancestors or {}) do
+			if type(ancestor.cwd) == "string" and ancestor.cwd ~= "" then
+				return ancestor.cwd
+			end
+		end
+		if process.child and type(process.child.cwd) == "string" and process.child.cwd ~= "" then
+			return process.child.cwd
+		end
+	end
+	local pwd_info = rex.block.call("com.superlogical.terminal", "pwd", {
+		session_id = session_id,
+		block_id = block_id,
+	})
+	if pwd_info then
+		return decode_file_url(pwd_info.pwd)
+	end
+	return nil
+end
+
+rex.action({
+	name = "open_lazygit",
+	title = "Open Lazygit",
+	run = function(ctx)
+		if not ctx.session_id or not ctx.block_id then
+			error("lazygitを開く基準のpaneを特定できません。", 0)
+		end
+		local options = {
+			command = { "lazygit" },
+		}
+		local cwd = resolve_pane_cwd(ctx.session_id, ctx.block_id)
+		if cwd then
+			options.cwd = cwd
+		end
+		local created, err = rex.call("session.new_split", {
+			session_id = ctx.session_id,
+			anchor_id = ctx.block_id,
+			direction = "horizontal",
+			side = "after",
+			focus = true,
+			layout = {
+				block = {
+					flavor = "com.superlogical.terminal.shell",
+					label = "lazygit",
+					options = options,
+				},
+			},
+		})
+		if not created then
+			error(err, 0)
+		end
+	end,
+})
