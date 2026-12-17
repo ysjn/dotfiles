@@ -113,28 +113,6 @@ end run]],
 })
 
 rex.action({
-	name = "session_goto_number",
-	title = "Go to Session Number",
-	args = {
-		type = "object",
-		properties = { index = { type = "integer", minimum = 1, maximum = 9 } },
-		required = { "index" },
-		additionalProperties = false,
-	},
-	run = function(ctx, args)
-		local result, err = rex.call("session.list")
-		if err ~= nil then
-			error(err, 0)
-		end
-		-- Resolve the server's current session order each time, including reordering.
-		local session = (result.sessions or {})[args.index]
-		if session then
-			rex.client.queue("session.select", { session_id = session.session_id })
-		end
-	end,
-})
-
-rex.action({
 	name = "attention_jump",
 	title = "Jump to Agent Needing Attention",
 	run = function(ctx)

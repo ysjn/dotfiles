@@ -26,7 +26,7 @@ return function()
 	rex.bind(prefix .. "shift+c", "session.new")
 
 	for index = 1, 9 do
-		rex.bind(prefix .. index, "session_goto_number", { index = index })
+		rex.bind(prefix .. index, "client.tab.goto", { index = index })
 	end
 
 	for key, direction in pairs(directions) do
