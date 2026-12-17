@@ -6,6 +6,7 @@ This directory manages custom Rex settings, supporting scripts, and tests.
 | --- | --- |
 | `init.lua` | Loads the configuration files in order. |
 | `actions.lua` | Custom actions, including session closure and attention jumps. |
+| `resume.lua` | Program Resume trust rules and OpenCode background service pre-start. |
 | `plugins.lua` | All managed plugin declarations, options, and build commands. |
 | `keybindings.lua` | All keyboard shortcuts and key modes, including plugin shortcuts. |
 | `rexpack_config.lua` | Shared rexpack options for Rex and the CLI. |
@@ -157,6 +158,19 @@ and the terminal's reported OSC 7 `pwd`). When `lazygit` exits, the pane closes
 automatically.
 
 Run `luajit rex/tests/open-lazygit.lua` to check this behavior.
+
+## OpenCode service pre-start on session restore
+
+At the top of `resume.lua`, Rex checks whether OpenCode's shared background
+service is already running (via `~/.local/state/opencode/service.json` and
+`/bin/ps`) before restoring saved panes. When running inside the Rex server
+process and the service is not yet up, it starts it once via
+`/bin/zsh -lc 'opencode service start'` (with a 6-second timeout wrapped in
+`pcall` so failures never abort `init.lua`). This prevents multiple resumed
+`opencode --session ...` panes from racing in `service.ensure` and failing on
+the managed service port. `rex config check` skips this step.
+
+Run `luajit rex/tests/opencode-service-prestart.lua` to check this behavior.
 
 ## Rexflash
 
