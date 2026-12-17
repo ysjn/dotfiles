@@ -8,6 +8,8 @@ return function()
 	rex.bind("ctrl+b", "agent_line_scroll", { direction = "up", key = "ctrl+b" })
 	rex.bind("ctrl+f", "agent_line_scroll", { direction = "down", key = "ctrl+f" })
 
+	rex.bind("alt+h", "smart_splits_focus", { direction = "left", key = "alt+h" })
+	rex.bind("alt+l", "smart_splits_focus", { direction = "right", key = "alt+l" })
 	rex.bind("alt+j", "client.tab.next")
 	rex.bind("alt+k", "client.tab.previous")
 
@@ -28,7 +30,6 @@ return function()
 	end
 
 	for key, direction in pairs(directions) do
-		rex.bind("alt+" .. key, "smart_splits_focus", { direction = direction, key = "alt+" .. key })
 		rex.bind("alt+shift+" .. key, "smart_splits_resize", { direction = direction, key = "alt+shift+" .. key })
 		rex.bind(prefix .. "shift+" .. key, "pane.move." .. direction)
 	end
