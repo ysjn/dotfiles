@@ -12,14 +12,52 @@ local function is_callable(value)
   return false
 end
 
-local function is_rex_server_process()
-  local function non_empty(name)
-    local value = os.getenv(name)
-    return type(value) == "string" and value ~= ""
+local function is_rex_server_command(args)
+  if type(args) ~= "string" then
+    return false
   end
-  return non_empty("REX_SERVER_START_LOCK_HELD")
-    or non_empty("REX_SERVER_LOG_PATH")
-    or non_empty("REX_SERVER_READY_PATH")
+  local trimmed = args:gsub("^%s+", ""):gsub("%s+$", "")
+  if trimmed == "" then
+    return false
+  end
+  local rest = trimmed:match("^rex%s+(.+)$") or trimmed:match("^.-/rex%s+(.+)$")
+  if not rest then
+    return false
+  end
+  local expect_flag_value = false
+  local saw_server = false
+  for token in rest:gmatch("%S+") do
+    if expect_flag_value then
+      expect_flag_value = false
+    elseif saw_server then
+      return token == "run"
+    elseif token == "server" then
+      saw_server = true
+    elseif token == "-S" or token == "--server"
+      or token == "-C" or token == "--client"
+      or token == "--timeout" or token == "--color" then
+      expect_flag_value = true
+    elseif token:sub(1, 1) == "-" then
+      -- Ignore other global flags such as -v, --verbose, or --flag=value.
+    else
+      return false
+    end
+  end
+  return false
+end
+
+local function is_rex_server_process()
+  -- `rex server run` unsets its internal startup env vars (REX_SERVER_START_LOCK_HELD,
+  -- REX_SERVER_LOG_PATH, REX_SERVER_READY_PATH) before loading init.lua, so inspect
+  -- the parent process command line directly instead.
+  local res = rex.exec({ "/bin/sh", "-c", 'exec /bin/ps -p "$PPID" -o args=' }, {
+    timeout = 2,
+    stderr = false,
+  })
+  if not (res and res.ok and type(res.stdout) == "string") then
+    return false
+  end
+  return is_rex_server_command(res.stdout)
 end
 
 local function read_opencode_service_pid()
